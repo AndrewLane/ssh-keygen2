@@ -15,8 +15,10 @@
   },
   "overrides": {
     "brace-expansion": "^5.0.2",
+    "cross-spawn": "7.1.2",
+    "glob": "14.0.6",
     "serialize-javascript": "^7.0.3",
-    "minimatch": "11.0.1"
+    "minimatch": "11.0.10"
   },
   "scripts": {
     "lint": "npx eslint",
