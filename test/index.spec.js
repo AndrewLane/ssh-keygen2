@@ -16,7 +16,7 @@ describe("basic tests", () => {
     keygen((err, result) => {
       expect(err).to.be.null;
       expect(result.private).to.match(/^-----BEGIN (RSA|OPENSSH) PRIVATE KEY-----\n/);
-      expect(result.public).to.match(/^ssh-(ed25519|rsa) /);
+      expect(result.public).to.match(/^(ssh-(ed25519|rsa)|ecdsa-sha2-nistp(256|384|521)) /);
       expect(result.fingerprint.length > 0);
       expect(result.randomart.length > 0);
       done();
@@ -27,7 +27,7 @@ describe("basic tests", () => {
     keygen({ password: "blahblahblah" }, (err, result) => {
       expect(err).to.be.null;
       expect(result.private).to.match(/^-----BEGIN (RSA|OPENSSH) PRIVATE KEY-----\n/);
-      expect(result.public).to.match(/^ssh-(ed25519|rsa) /);
+      expect(result.public).to.match(/^(ssh-(ed25519|rsa)|ecdsa-sha2-nistp(256|384|521)) /);
       expect(result.fingerprint.length > 0);
       expect(result.randomart.length > 0);
       done();
@@ -38,7 +38,7 @@ describe("basic tests", () => {
     keygen({ passphrase: "foo bar biz bat" }, (err, result) => {
       expect(err).to.be.null;
       expect(result.private).to.match(/^-----BEGIN (RSA|OPENSSH) PRIVATE KEY-----\n/);
-      expect(result.public).to.match(/^ssh-(ed25519|rsa) /);
+      expect(result.public).to.match(/^(ssh-(ed25519|rsa)|ecdsa-sha2-nistp(256|384|521)) /);
       expect(result.fingerprint.length > 0);
       expect(result.randomart.length > 0);
       done();
