@@ -80,7 +80,7 @@ describe("basic tests", () => {
     { keyType: "mldsa87-p384", publicKeyType: "ssh-mldsa87-p384" },
   ].forEach(({ keyType, publicKeyType }) => {
     it(`can generate a post-quantum ${keyType} key when supported`, function (done) {
-      const testContext = this;
+      // const testContext = this;
       keygen({ type: keyType }, (err, result) => {
         // if (err && new RegExp(`unknown key type ${keyType}`, "i").test(err.message)) {
         //   testContext.skip();
