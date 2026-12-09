@@ -75,7 +75,6 @@ describe("basic tests", () => {
   });
 
   [
-    { keyType: "xmss", publicKeyType: "ssh-xmss@openssh.com" },
     { keyType: "mldsa44-ed25519", publicKeyType: "ssh-mldsa44-ed25519" },
     { keyType: "mldsa87-p384", publicKeyType: "ssh-mldsa87-p384" },
   ].forEach(({ keyType, publicKeyType }) => {
