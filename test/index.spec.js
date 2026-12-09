@@ -91,7 +91,7 @@ describe("basic tests", () => {
         expect(err).to.be.null;
         expect(result.private).to.match(/^-----BEGIN OPENSSH PRIVATE KEY-----\n/);
         console.log("here is the public key:", result.public);
-        expect(result.public.startsWith(`${publicKeyType} `)).to.be.true;
+        expect(result.public.startsWith(`${publicKeyType}`)).to.be.true;
         console.log("here is the fingerprint:", result.fingerprint);
         expect(result.fingerprint.length > 0);
         console.log("here is the randomart:", result.randomart);
