@@ -74,6 +74,29 @@ describe("basic tests", () => {
     });
   });
 
+  [
+    { keyType: "xmss", publicKeyType: "ssh-xmss@openssh.com" },
+    { keyType: "mldsa44-ed25519", publicKeyType: "ssh-mldsa44-ed25519" },
+    { keyType: "mldsa87-p384", publicKeyType: "ssh-mldsa87-p384" },
+  ].forEach(({ keyType, publicKeyType }) => {
+    it(`can generate a post-quantum ${keyType} key when supported`, function (done) {
+      const testContext = this;
+      keygen({ type: keyType }, (err, result) => {
+        // if (err && new RegExp(`unknown key type ${keyType}`, "i").test(err.message)) {
+        //   testContext.skip();
+        //   return;
+        // }
+
+        expect(err).to.be.null;
+        expect(result.private).to.match(/^-----BEGIN OPENSSH PRIVATE KEY-----\n/);
+        expect(result.public.startsWith(`${publicKeyType} `)).to.be.true;
+        expect(result.fingerprint.length > 0);
+        expect(result.randomart.length > 0);
+        done();
+      });
+    });
+  });
+
   it("keeps the file when asked to", (done) => {
     const dummyLocation = path.join(tmpDir, `dummy_file_to_keep_${crypto.randomBytes(16).toString("hex")}`);
 
