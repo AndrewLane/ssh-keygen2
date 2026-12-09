@@ -79,12 +79,14 @@ describe("basic tests", () => {
     { keyType: "mldsa87-p384", publicKeyType: "ssh-mldsa87-p384" },
   ].forEach(({ keyType, publicKeyType }) => {
     it(`can generate a post-quantum ${keyType} key when supported`, function (done) {
-      // const testContext = this;
+      const testContext = this;
+      const isExpectedPqEnvironment =
+        process.platform === "linux" && Number(process.versions.node.split(".")[0]) === 26;
       keygen({ type: keyType }, (err, result) => {
-        // if (err && new RegExp(`unknown key type ${keyType}`, "i").test(err.message)) {
-        //   testContext.skip();
-        //   return;
-        // }
+        if (err && new RegExp(`unknown key type ${keyType}`, "i").test(err.message) && !isExpectedPqEnvironment) {
+          testContext.skip();
+          return;
+        }
 
         expect(err).to.be.null;
         expect(result.private).to.match(/^-----BEGIN OPENSSH PRIVATE KEY-----\n/);
