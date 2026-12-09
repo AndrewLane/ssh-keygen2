@@ -19,6 +19,24 @@ jobs:
         with:
           node-version: ${{ matrix.node }}
       - run: npm install
+      - name: Build OpenSSH 10.6 for ML-DSA tests
+        if: runner.os == 'Linux' && matrix.node == 24
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential libssl-dev zlib1g-dev
+          curl --fail --location --silent --show-error \
+            --output openssh-10.6p2.tar.gz \
+            https://cdn.openbsd.org/pub/OpenBSD/OpenSSH/portable/openssh-10.6p2.tar.gz
+          checksum=$(openssl dgst -sha256 -binary openssh-10.6p2.tar.gz | openssl base64 -A)
+          test "$checksum" = "muRIcgkM8vBrPPn/FH5/FvMJZxNAdj7S+ZJIOYrinVs="
+          tar -xzf openssh-10.6p2.tar.gz
+          cd openssh-10.6p2
+          ./configure --prefix="$HOME/openssh-10.6"
+          make -j"$(nproc)"
+          make install
+          echo "$HOME/openssh-10.6/bin" >> "$GITHUB_PATH"
+          "$HOME/openssh-10.6/bin/ssh" -V
+          "$HOME/openssh-10.6/bin/ssh-keygen" -t mldsa44-ed25519 -N "" -f "$RUNNER_TEMP/pq-key"
       - run: npm run lint
       - run: npm test
   upload-coverage:
