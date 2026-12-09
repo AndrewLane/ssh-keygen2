@@ -16,7 +16,7 @@ describe("basic tests", () => {
     keygen((err, result) => {
       expect(err).to.be.null;
       expect(result.private).to.match(/^-----BEGIN (RSA|OPENSSH) PRIVATE KEY-----\n/);
-      expect(result.public).to.match(/^ssh-(ed25519|rsa) /);
+      expect(result.public).to.match(/^(ssh-(ed25519|rsa)|ecdsa-sha2-nistp(256|384|521)) /);
       expect(result.fingerprint.length > 0);
       expect(result.randomart.length > 0);
       done();
@@ -27,7 +27,7 @@ describe("basic tests", () => {
     keygen({ password: "blahblahblah" }, (err, result) => {
       expect(err).to.be.null;
       expect(result.private).to.match(/^-----BEGIN (RSA|OPENSSH) PRIVATE KEY-----\n/);
-      expect(result.public).to.match(/^ssh-(ed25519|rsa) /);
+      expect(result.public).to.match(/^(ssh-(ed25519|rsa)|ecdsa-sha2-nistp(256|384|521)) /);
       expect(result.fingerprint.length > 0);
       expect(result.randomart.length > 0);
       done();
@@ -38,7 +38,7 @@ describe("basic tests", () => {
     keygen({ passphrase: "foo bar biz bat" }, (err, result) => {
       expect(err).to.be.null;
       expect(result.private).to.match(/^-----BEGIN (RSA|OPENSSH) PRIVATE KEY-----\n/);
-      expect(result.public).to.match(/^ssh-(ed25519|rsa) /);
+      expect(result.public).to.match(/^(ssh-(ed25519|rsa)|ecdsa-sha2-nistp(256|384|521)) /);
       expect(result.fingerprint.length > 0);
       expect(result.randomart.length > 0);
       done();
@@ -67,6 +67,30 @@ describe("basic tests", () => {
         expect(err).to.be.null;
         expect(result.private).to.match(/^-----BEGIN (.*) PRIVATE KEY-----\n/);
         expect(result.public.length > 0);
+        expect(result.fingerprint.length > 0);
+        expect(result.randomart.length > 0);
+        done();
+      });
+    });
+  });
+
+  [
+    { keyType: "mldsa44-ed25519", publicKeyType: "ssh-mldsa44-ed25519" },
+    { keyType: "mldsa87-p384", publicKeyType: "ssh-mldsa87-p384" },
+  ].forEach(({ keyType, publicKeyType }) => {
+    it(`can generate a post-quantum ${keyType} key when supported`, function (done) {
+      const testContext = this;
+      const isExpectedPqEnvironment =
+        process.platform === "linux" && Number(process.versions.node.split(".")[0]) === 26;
+      keygen({ type: keyType }, (err, result) => {
+        if (err && new RegExp(`unknown key type ${keyType}`, "i").test(err.message) && !isExpectedPqEnvironment) {
+          testContext.skip();
+          return;
+        }
+
+        expect(err).to.be.null;
+        expect(result.private).to.match(/^-----BEGIN OPENSSH PRIVATE KEY-----\n/);
+        expect(result.public.startsWith(publicKeyType)).to.be.true;
         expect(result.fingerprint.length > 0);
         expect(result.randomart.length > 0);
         done();

@@ -19,6 +19,22 @@ jobs:
         with:
           node-version: ${{ matrix.node }}
       - run: npm install
+      - name: Build OpenSSH with ML-DSA-87 support
+        if: runner.os == 'Linux' && matrix.node == 26
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y autoconf automake build-essential libssl-dev zlib1g-dev
+          git init openssh-portable
+          git -C openssh-portable remote add origin https://github.com/openssh/openssh-portable.git
+          git -C openssh-portable fetch --depth 1 origin 0b7ebf7749a68badb2ef4f85ee7d645780d9ef2d
+          git -C openssh-portable checkout --detach FETCH_HEAD
+          cd openssh-portable
+          autoreconf
+          ./configure --prefix="$HOME/openssh-pq"
+          make -j"$(nproc)"
+          sudo make install
+          echo "$HOME/openssh-pq/bin" >> "$GITHUB_PATH"
+          "$HOME/openssh-pq/bin/ssh" -V
       - run: npm run lint
       - run: npm test
   upload-coverage:
