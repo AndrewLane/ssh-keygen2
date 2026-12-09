@@ -35,8 +35,6 @@ jobs:
           sudo make install
           echo "$HOME/openssh-pq/bin" >> "$GITHUB_PATH"
           "$HOME/openssh-pq/bin/ssh" -V
-          "$HOME/openssh-pq/bin/ssh-keygen" -t mldsa44-ed25519 -N "" -f "$RUNNER_TEMP/pq-key-mldsa44"
-          "$HOME/openssh-pq/bin/ssh-keygen" -t mldsa87-p384 -N "" -f "$RUNNER_TEMP/pq-key-mldsa87"
       - run: npm run lint
       - run: npm test
   upload-coverage:
