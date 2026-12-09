@@ -33,7 +33,7 @@ jobs:
           cd openssh-10.6p2
           ./configure --prefix="$HOME/openssh-10.6"
           make -j"$(nproc)"
-          make install
+          sudo make install
           echo "$HOME/openssh-10.6/bin" >> "$GITHUB_PATH"
           "$HOME/openssh-10.6/bin/ssh" -V
           "$HOME/openssh-10.6/bin/ssh-keygen" -t mldsa44-ed25519 -N "" -f "$RUNNER_TEMP/pq-key"
